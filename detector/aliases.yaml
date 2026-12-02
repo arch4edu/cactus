@@ -169,3 +169,7 @@ gpsd:
   source: alpm
   alpm: gpsd
   strip_release: true
+octomap:
+  source: alpm
+  alpm: octomap
+  strip_release: true
