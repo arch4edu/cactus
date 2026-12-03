@@ -173,3 +173,8 @@ octomap:
   source: aur
   aur: octomap
   strip_release: true
+woff2:
+  source: alpm
+  alpm: woff2
+  provided: libwoff2dec.so
+  strip_release: true
