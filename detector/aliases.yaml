@@ -178,3 +178,8 @@ woff2:
   alpm: woff2
   provided: libwoff2dec.so
   strip_release: true
+pastix:
+  source: alpm
+  alpm: pastix
+  provided: libpastix.so
+  strip_release: true
