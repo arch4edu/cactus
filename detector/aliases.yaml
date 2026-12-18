@@ -183,3 +183,7 @@ pastix:
   alpm: pastix
   provided: libpastix.so
   strip_release: true
+wxwidgets:
+  source: alpm
+  alpm: wxwidgets-gtk3
+  strip_release: true
