@@ -27,7 +27,7 @@ jobs:
         run: |
           start_time=$(date +%s)
           while [ $(( $(date +%s) - start_time )) -lt $(( 5 * 3600 )) ]; do
-              (cd repository; git pull --rebase)
+              (cd repository; timeout 120 git pull --rebase) || echo "::warning::git pull failed; scheduling with the current checkout"
               python -m cactus.scheduler.schedule repository
               current_time=$(date +%s)
               program_runtime=$(($current_time - $start_time))
