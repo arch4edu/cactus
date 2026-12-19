@@ -187,3 +187,7 @@ wxwidgets:
   source: alpm
   alpm: wxwidgets-gtk3
   strip_release: true
+log4cxx:
+  source: alpm
+  alpm: log4cxx
+  strip_release: true
