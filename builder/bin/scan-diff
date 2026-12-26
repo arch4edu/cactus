@@ -19,14 +19,19 @@ from pathlib import Path
 SYSTEM = (
     "You are a strict malware scanner for AUR package update diffs before they are "
     "built and published to a binary repository. You receive the diff plus the full "
-    "current versions of the changed recipe files for context. Reply with strict JSON "
-    "only, no code fences: {\"verdict\": \"accept\" | \"reject\", \"reason\": \"one "
-    "short sentence\", \"evidence\": [\"quoted diff lines\"]}. Reject suspicious "
-    "changes: unexplained network fetches (curl/wget piped to shells), obfuscation "
-    "(base64|sh, eval of encoded data), package installs at build time (npm/bun/pip of "
-    "packages not part of the build), credential/key access, new unexplained source "
-    "hosts, or anything unrelated to the version update. Accept only clearly benign "
-    "updates."
+    "current versions of the changed recipe files and cactus.yaml, the repository's "
+    "build recipe. cactus.yaml's pre_build/post_build steps (e.g. `add`, `replace`, "
+    "sed) and cactus's own build process (AUR snapshot refresh, automatic pkgrel "
+    "bump, stripping PKGEXT=/groups=) modify PKGBUILD at build time; lines they add "
+    "or change are expected, not unreviewed tampering, and lines already present "
+    "before this update are context rather than part of the reviewed change. Reply "
+    "with strict JSON only, no code fences: {\"verdict\": \"accept\" | \"reject\", "
+    "\"reason\": \"one short sentence\", \"evidence\": [\"quoted diff lines\"]}. "
+    "Reject suspicious changes: unexplained network fetches (curl/wget piped to "
+    "shells), obfuscation (base64|sh, eval of encoded data), package installs at "
+    "build time (npm/bun/pip of packages not part of the build), credential/key "
+    "access, new unexplained source hosts, or anything unrelated to the version "
+    "update. Accept only clearly benign updates."
 )
 
 
@@ -116,7 +121,9 @@ def main():
     changed_files = [n for n in git('diff', '--relative', '--name-only', f'{base}..HEAD', '--', '.').splitlines()
                      if not n.endswith('.SRCINFO')]
     context = []
-    for name in ['PKGBUILD'] + [n for n in changed_files if n != 'PKGBUILD']:
+    # cactus.yaml explains build-time PKGBUILD modifications (pre_build add/replace),
+    # so it is always included even when this update did not change it.
+    for name in ['PKGBUILD', 'cactus.yaml'] + [n for n in changed_files if n not in ('PKGBUILD', 'cactus.yaml')]:
         try:
             text = Path(name).read_text(errors='replace')
         except Exception as e:
@@ -131,7 +138,7 @@ def main():
 
     content = f'package: {pkg}\n\ndiff:\n{diff}'
     if context:
-        content += '\n\ncurrent files:\n' + '\n\n'.join(context)
+        content += '\n\ncurrent files (after build-time adjustments):\n' + '\n\n'.join(context)
     payload = {'model': 'deepseek-ai/DeepSeek-V4.1-Flash-1017', 'temperature': 0, 'messages': [
         {'role': 'system', 'content': SYSTEM},
         {'role': 'user', 'content': content}]}
